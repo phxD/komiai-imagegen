@@ -1,6 +1,6 @@
 ---
 name: "komiai-imagegen"
-description: "使用 KomiAI（可米）中转的 gpt-image-2.5-sunburst-count 生成图片、用参考图改图、用遮罩局部重绘，或继续查询已有的 KomiAI 生图任务。适用于用户指定 KomiAI、可米生图、此模型或本 Skill 的请求。"
+description: "使用 KomiAI（可米）中转的 gpt-image-2.6-sunburst-count 生成图片、用参考图改图、用遮罩局部重绘，或继续查询已有的 KomiAI 生图任务。适用于用户指定 KomiAI、可米生图、此模型或本 Skill 的请求。"
 ---
 
 # KomiAI 生图
@@ -13,7 +13,7 @@ description: "使用 KomiAI（可米）中转的 gpt-image-2.5-sunburst-count �
 - **参考图编辑**用 `edit`。用 `--reference-file` 传本地图片，用 `--reference` 传平台可访问的 URL 或已有 `file_id`。按用户指定的顺序重复传参。提示词交代每张图的用途、要改的位置和要保留的细节。用户提供遮罩时，用 `--mask-file` 或 `--mask`。
 - **继续查询**用 `resume --task-id <task_id>`。使用同一个 KomiAI 账号和原输出目录，继续等待或重新下载结果。
 
-默认生成 1 张 PNG，尺寸和画质由平台自动选择。按用户要求传入 `--size`、`--quality`、`--n` 等选项。透明背景用 `--background transparent` 和 PNG 或 WebP。完整参数和调用示例见 [references/komiai-api.md](references/komiai-api.md)。
+默认生成 1 张 PNG，未指定尺寸时由 KomiAI 使用 `auto`，画质也由平台自动选择。按用户要求传入 `--size`、`--quality`、`--n` 等选项。透明背景用 `--background transparent` 和 PNG 或 WebP。完整参数和调用示例见 [references/komiai-api.md](references/komiai-api.md)。
 
 ## 运行和交付
 

@@ -14,7 +14,7 @@ Codex 会从这些技能目录发现 `SKILL.md`。Windows 和 macOS 均需 Pytho
 
 将下面这句话发给 Codex，即可从指定版本导入。
 
-> 用 `$skill-installer` 从 https://github.com/phxD/komiai-imagegen/tree/v0.6.0/skills/komiai-imagegen 安装 KomiAI 生图 Skill。安装到我的个人 `.agents/skills/` 目录。
+> 用 `$skill-installer` 从 https://github.com/phxD/komiai-imagegen/tree/main/skills/komiai-imagegen 安装 KomiAI 生图 Skill。安装到我的个人 `.agents/skills/` 目录。
 
 安装私有仓库需要当前 GitHub 账号拥有访问权限。若 Codex 所用的 Git 环境没有该仓库的访问权限，可以在已登录 GitHub 的浏览器中下载 ZIP。
 

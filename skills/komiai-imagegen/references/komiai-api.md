@@ -17,8 +17,8 @@
 
 | 操作 | 请求 | 结果 |
 | --- | --- | --- |
-| 文生图 | `POST /tasks/v1/openai/gpt-image-2.5-sunburst-count/text-to-image`，JSON | `data.id` |
-| 参考图编辑 | `POST /tasks/v1/openai/gpt-image-2.5-sunburst-count/image-edit`，JSON | `data.id` |
+| 文生图 | `POST /tasks/v1/openai/gpt-image-2.6-sunburst-count/text-to-image`，JSON | `data.id` |
+| 参考图编辑 | `POST /tasks/v1/openai/gpt-image-2.6-sunburst-count/image-edit`，JSON | `data.id` |
 | 上传本地参考图或遮罩 | `POST /tasks/v1/upload`，multipart 字段 `file` | `data.downloadUrl` |
 | 查询任务 | `GET /tasks/v1/status/{id}` | `data.status`，完成时有 `data.outputs` |
 
@@ -31,7 +31,7 @@
 | 命令选项 | 接口字段或行为 | 取值 |
 | --- | --- | --- |
 | `--prompt-file` | `prompt` | UTF-8 文本文件 |
-| `--size` | `size` | `auto`、`1024x1024`、`1536x1024`、`1024x1536`、`2048x2048`、`2048x1152`、`3840x2160`、`2160x3840` |
+| `--size` | `size` | 可省略，KomiAI 默认使用 `auto`。脚本接受 `auto`、`1024x1024`、`1536x1024`、`1024x1536`、`2048x2048`、`2048x1152`、`3840x2160`、`2160x3840` |
 | `--quality` | `quality` | `auto`、`low`、`medium`、`high` |
 | `--n` | `n` | `1` 至 `10`，默认 `1` |
 | `--background` | `background` | `auto`、`transparent`、`opaque` |
@@ -40,7 +40,7 @@
 | `--moderation` | `moderation` | `auto`、`low` |
 | `--reference` / `--reference-file` | `reference_image` | 编辑专用。按顺序传入 1 至 16 张。支持 URL、已有 `file_id` 或本地文件 |
 | `--mask` / `--mask-file` | `mask` | 编辑专用。传一个 URL、已有 `file_id` 或本地文件 |
-| `--input-fidelity` | `input_fidelity` | 编辑专用。`low` 或 `high` |
+| `--input-fidelity` | `input_fidelity` | 旧版兼容选项。`low` 或 `high`，2.6 接口文档未列出该字段 |
 | `--request-id` | `request_id` | 调用方自定义去重 ID。省略时由脚本生成 |
 | `--out-dir` | 本地目标目录 | 默认 `outputs/komiai` |
 | `--timeout` | 等待任务的秒数 | 默认 `600`，超时后可继续查询原任务 |
@@ -52,8 +52,8 @@
 
 ```text
 python scripts/komiai_image.py generate --prompt-file prompt.txt --size 2048x1152 --out-dir outputs/komiai
-python scripts/komiai_image.py edit --prompt-file prompt.txt --reference-file product.png --input-fidelity high --out-dir outputs/komiai
+python scripts/komiai_image.py edit --prompt-file prompt.txt --reference-file product.png --out-dir outputs/komiai
 python scripts/komiai_image.py resume --task-id task_a1b2c3d4 --out-dir outputs/komiai
 ```
 
-来源：[文生图](https://www.komiai.cn/help/api-reference/detail?id=394)、[图片编辑](https://www.komiai.cn/help/api-reference/detail?id=393)、[临时文件上传](https://www.komiai.cn/help/api-reference/endpoints/upload-file)。
+来源：[文生图](https://www.komiai.cn/help/api-reference/detail?id=412)、[图片编辑](https://www.komiai.cn/help/api-reference/detail?id=418)、[临时文件上传](https://www.komiai.cn/help/api-reference/endpoints/upload-file)。

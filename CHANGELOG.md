@@ -1,5 +1,10 @@
 # 版本记录
 
+## v0.6.1
+
+- 默认模型升级为 `gpt-image-2.6-sunburst-count`。
+- 文生图与参考图编辑在未指定尺寸时使用 KomiAI 的 `auto` 默认值，仍支持指定像素尺寸。
+
 ## v0.6.0
 
 - 首次 GitHub 发布，提供 Windows 和 macOS 共用的安装包。

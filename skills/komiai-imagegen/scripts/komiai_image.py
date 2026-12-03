@@ -17,7 +17,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
 API = "https://api.komiai.cn/tasks/v1"
-MODEL = "gpt-image-2.5-sunburst-count"
+MODEL = "gpt-image-2.6-sunburst-count"
 CREDENTIAL_TARGET = "KomiAI.CodexImageGen/api.komiai.cn"
 POLL_INTERVAL = 4
 SIZES = (
