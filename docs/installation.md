@@ -30,5 +30,6 @@ Codex 会从这些技能目录发现 `SKILL.md`。Windows 和 macOS 均需 Pytho
 
 ## 更新与卸载
 
-- **更新时**，下载目标版本并整体替换安装位置里的 `komiai-imagegen` 文件夹。v0.6.0 可继续读取 v0.5 保存的 Key。
+- **团队更新**，按 [团队部署说明](../deploy/README.md) 重新获取最新团队安装包，运行同一个入口。
+- **手动安装的 Skill**，下载目标版本的纯 Skill ZIP，整体替换原安装目录。
 - **卸载时**，删除对应的 `komiai-imagegen` 文件夹。若需要重走首次提示，也可在系统凭据工具中删除该 Skill 的条目。相关条目名和步骤见 [凭据排错](troubleshooting.md#重新测试首次弹窗)。

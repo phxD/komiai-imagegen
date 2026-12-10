@@ -6,14 +6,14 @@
 
 复制以下内容到 Codex 新对话：
 
-> 请读取 https://github.com/phxD/komiai-imagegen/blob/main/deploy/README.md ，按文档为我的电脑安装 KomiAI 生图工具。自动识别 macOS 或 Windows，配置 Python 独立环境并安装个人 skill。Key 只在本机密码窗口输入；只检查环境，不提交生图任务。
+> 请读取 https://github.com/phxD/komiai-imagegen/blob/main/deploy/README.md ，按文档从 GitHub Releases 安装或更新我电脑上的 KomiAI 生图 Skill。复用已有的 Key，只检查安装结果，不提交生图任务。
 
 Codex 执行部署时可能需要你允许下载和写入个人目录。首次使用的 KomiAI Key 在本机隐藏输入窗口填写，不要发送到对话或群里。
 
 ## 给执行安装的 Codex
 
-1. 读取本目录下的脚本，获取完整仓库内容到本机临时目录。优先使用 Git；没有 Git 时使用 GitHub 仓库 ZIP，不必单独安装 Git。不要只下载单个部署脚本，因为安装器需要同一版本的 `deploy/manifest.json` 和 `skills/komiai-imagegen/`。使用 ZIP 时，入口为 https://github.com/phxD/komiai-imagegen/archive/refs/heads/main.zip 。
-2. 识别操作系统。macOS 在仓库根目录运行 `bash deploy/Install-Mac.command`；Windows 在仓库根目录运行 `powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File .\deploy\install-windows.ps1`。Windows 的执行策略参数只作用于本次进程；受管电脑上的组织策略仍以本机实际限制为准。
+1. 下载并完整解压 [最新团队安装包](https://github.com/phxD/komiai-imagegen/releases/latest/download/komiai-imagegen-team.zip) 到本机临时目录。安装入口在 `deploy/`，同一压缩包内的 `skills/` 和 `deploy/manifest.json` 必须一起保留。
+2. 识别操作系统。macOS 在解压目录运行 `bash deploy/Install-Mac.command`；Windows 在解压目录运行 `powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File .\deploy\install-windows.ps1`。Windows 的执行策略参数只作用于本次进程；受管电脑上的组织策略仍以本机实际限制为准。
 3. 脚本使用官方 uv 安装入口和 Python 3.12，为当前用户创建独立环境、校验并安装本仓库 skill、配置本机解释器路径。无需安装 Homebrew、修改系统 Python 或设置全局 PATH。
 4. 已有可读取的 Key 会继续使用；缺少 Key 时，安装器调用 skill 自带的本机密码窗口，保存到 macOS 钥匙串或 Windows 凭据管理器。用户取消时保留已安装环境，状态记录为 `installed_key_pending`，如实报告尚未配置 Key。
 5. 只检查 Python、标准库、脚本入口以及 Key 能否读取，不提交实际出图请求。检查当前用户目录下 `.agents/komiai-install-logs/latest.json`：`ready` 表示环境与凭据读取检查通过；`installed_key_pending` 表示环境就绪但 Key 待配置；`failed` 表示需要根据日志排查。`ready` 不代表已验证平台权限、额度或真实出图。
@@ -23,7 +23,7 @@ Codex 执行部署时可能需要你允许下载和写入个人目录。首次�
 
 ## 手动双击入口
 
-从 GitHub 下载完整仓库 ZIP 并解压：
+下载并完整解压 [最新团队安装包](https://github.com/phxD/komiai-imagegen/releases/latest/download/komiai-imagegen-team.zip)，然后按系统运行对应入口。
 
 - **Mac**：双击 `deploy/Install-Mac.command`。首次若被 macOS 拦截，按本机允许的方式右键选择“打开”。
 - **Windows**：双击 `deploy/Install-Windows.cmd`。必须先完整解压；不要在 ZIP 预览窗口里运行。
@@ -32,7 +32,7 @@ Codex 执行部署时可能需要你允许下载和写入个人目录。首次�
 
 ## 更新、备份与排错
 
-再次运行安装器会部署该次获取的仓库版本，并复用正常的独立 Python 环境。若要升级，请先重新获取仓库版本。覆盖现有 skill 前会保留旧目录；文件替换失败时恢复旧版。
+更新时重新下载团队安装包，再运行同一个入口。同版本且文件完整时保留现有 Skill。安装其他版本或修复文件时，安装器先备份旧版，替换失败会恢复原目录。安装日志会记录版本和结果。需要回退时，可从 [历史发布](https://github.com/phxD/komiai-imagegen/releases) 下载指定版本的团队包，或恢复本机备份。
 
 | 内容 | 当前用户目录内的路径 |
 | --- | --- |
@@ -45,7 +45,7 @@ Mac 当前用户目录通常为 `~`；Windows 为 `%USERPROFILE%`。日志及 `l
 
 ## 维护者
 
-Skill 文件清单在 `manifest.json`，安装前校验 SHA-256。修改 `skills/komiai-imagegen/` 后，运行 `python3 deploy/update-manifest.py` 更新清单，并将二者一起提交。部署器版本在该脚本中的 `PACKAGE_VERSION` 管理；更新运行方式时同时更新说明。
+在 `update-manifest.py` 中递增 `UPSTREAM_VERSION` 和 `PACKAGE_VERSION`，运行 `python3 deploy/update-manifest.py`，提交生成的 `manifest.json` 并更新版本记录。合并到 `main` 后，GitHub Actions 在 macOS 和 Windows 上运行测试，并为新版本发布团队安装包和纯 Skill ZIP。已发布版本保持原样。
 
 运行部署测试：`python3.12 -m unittest discover -s deploy/tests -v`。测试使用临时用户目录，不读取真实 Key，不生成收费图片。存在 uv 时还会测试独立环境的创建与复用。
 

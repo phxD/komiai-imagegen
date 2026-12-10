@@ -26,6 +26,15 @@ class InstallerTests(unittest.TestCase):
   self.assertEqual((backup/'local-note.txt').read_text(),'retain this old version')
   self.assertFalse((second/'local-note.txt').exists())
   self.assertEqual((second/'scripts/komiai_image.py').read_bytes(),(BUNDLE.parent/'skills/komiai-imagegen/scripts/komiai_image.py').read_bytes())
+ def test_version_match_checks_payload_and_legacy_metadata(self):
+  target,_=module.install_payload(BUNDLE,self.home,PYTHON,self.manifest)
+  metadata=module.installed_metadata(target)
+  self.assertTrue(module.matches_bundle(BUNDLE,target,PYTHON,self.manifest,metadata))
+  old=dict(metadata)
+  del old['release_version']
+  self.assertFalse(module.matches_bundle(BUNDLE,target,PYTHON,self.manifest,old))
+  (target/'scripts/komiai_image.py').write_text('modified')
+  self.assertFalse(module.matches_bundle(BUNDLE,target,PYTHON,self.manifest,metadata))
  def test_failed_replacement_restores_working_install(self):
   target,_=module.install_payload(BUNDLE,self.home,PYTHON,self.manifest)
   (target/'keep.txt').write_text('working')
@@ -56,6 +65,9 @@ class InstallerTests(unittest.TestCase):
    self.assertEqual(module.main(['--uv',str(UV)]),0)
   state=json.loads((self.home/'.agents/komiai-install-logs/latest.json').read_text())
   self.assertEqual(state['status'],'ready')
+  self.assertEqual(state['action'],'up_to_date')
+  self.assertEqual(state['release_version'],self.manifest['upstream_version'])
+  self.assertFalse((self.home/'.agents/komiai-backups').exists())
   executable=state['python']
   result=subprocess.run([executable,str(self.home/'.agents/skills/komiai-imagegen/scripts/komiai_image.py'),'--help'],capture_output=True)
   self.assertEqual(result.returncode,0)

@@ -68,17 +68,60 @@ def prepare_runtime(home, uv, platform, log):
     return interpreter
 
 
+def installed_skill_text(path, interpreter):
+    content = path.read_text(encoding='utf-8')
+    heading = '# KomiAI 生图\n'
+    if content.count(heading) != 1:
+        raise RuntimeError('无法定位 skill 运行说明。')
+    note = ('\n## 本机 Python 环境\n\n'
+            f'此电脑已安装独立运行环境。所有子命令必须使用 `{interpreter}` '
+            '作为 Python 解释器；脚本使用本 Skill 中 `scripts/komiai_image.py` 的实际路径。'
+            '在 Windows PowerShell 中运行带引号的解释器路径时，使用调用运算符 `&`。'
+            '从用户项目目录运行，保持用户要求的输出目录。\n')
+    return content.replace(heading, heading + note, 1)
+
+
+def installed_metadata(target):
+    if target.is_symlink():
+        raise RuntimeError('目标 skill 是符号链接，请先由管理员确认安装位置。')
+    if not target.exists():
+        return {}
+    skill_md = target / 'SKILL.md'
+    parts = skill_md.read_text(encoding='utf-8').split('---', 2) if skill_md.is_file() else []
+    header = parts[1] if len(parts) == 3 and not parts[0] else ''
+    if not any(line.partition(':')[2].strip().strip('"\'') == 'komiai-imagegen'
+               for line in header.splitlines() if line.startswith('name:')):
+        raise RuntimeError('目标目录存在其他内容，已停止覆盖。')
+    try:
+        metadata = json.loads((target / 'team-install.json').read_text(encoding='utf-8'))
+    except (FileNotFoundError, ValueError):
+        return {}
+    return metadata if isinstance(metadata, dict) else {}
+
+
+def matches_bundle(bundle, target, interpreter, manifest, metadata):
+    if (metadata.get('release_version') != manifest['upstream_version']
+            or metadata.get('package_version') != manifest['package_version']
+            or metadata.get('python') != str(interpreter)):
+        return False
+    for relative, digest in manifest['files'].items():
+        installed = target / relative
+        if installed.is_symlink() or not installed.is_file():
+            return False
+        if relative == 'SKILL.md':
+            source = bundle.parent / 'skills' / 'komiai-imagegen' / relative
+            if installed.read_text(encoding='utf-8') != installed_skill_text(source, interpreter):
+                return False
+        elif hashlib.sha256(installed.read_bytes()).hexdigest() != digest:
+            return False
+    return True
+
+
 def install_payload(bundle, home, interpreter, manifest):
     skill_root = home / '.agents' / 'skills'
     skill_root.mkdir(parents=True, exist_ok=True)
     target = skill_root / 'komiai-imagegen'
-    if target.is_symlink():
-        raise RuntimeError('目标 skill 是符号链接，请先由管理员确认安装位置。')
-    if target.exists():
-        header = (target / 'SKILL.md').read_text(encoding='utf-8').split('---', 2)[1]
-        if not any(line.strip().strip('"\'') == 'komiai-imagegen'
-                   for line in [s.partition(':')[2].strip() for s in header.splitlines() if s.startswith('name:')]):
-            raise RuntimeError('目标目录存在其他内容，已停止覆盖。')
+    installed_metadata(target)
     stage = Path(tempfile.mkdtemp(prefix='komiai-install-', dir=skill_root))
     staged_skill = stage / 'komiai-imagegen'
     backup = None
@@ -89,18 +132,10 @@ def install_payload(bundle, home, interpreter, manifest):
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(bundle.parent / 'skills' / 'komiai-imagegen' / relative, destination)
         skill_md = staged_skill / 'SKILL.md'
-        content = skill_md.read_text(encoding='utf-8')
-        heading = '# KomiAI 生图\n'
-        if content.count(heading) != 1:
-            raise RuntimeError('无法定位 skill 运行说明。')
-        note = ('\n## 本机 Python 环境\n\n'
-                f'此电脑已安装独立运行环境。所有子命令必须使用 `{interpreter}` '
-                '作为 Python 解释器；脚本使用本 Skill 中 `scripts/komiai_image.py` 的实际路径。'
-                '在 Windows PowerShell 中运行带引号的解释器路径时，使用调用运算符 `&`。'
-                '从用户项目目录运行，保持用户要求的输出目录。\n')
-        skill_md.write_text(content.replace(heading, heading + note, 1), encoding='utf-8')
+        skill_md.write_text(installed_skill_text(skill_md, interpreter), encoding='utf-8')
         (staged_skill / 'team-install.json').write_text(json.dumps({
             'package_version': manifest['package_version'],
+            'release_version': manifest['upstream_version'],
             'source_commit': manifest['source_commit'],
             'python': str(interpreter),
         }, ensure_ascii=False, indent=2), encoding='utf-8')
@@ -162,15 +197,26 @@ def main(argv=None):
         interpreter = prepare_runtime(home, args.uv, sys.platform, log)
         # Verify the bundled application before replacing any installed version.
         run_checked([str(interpreter), str(bundle.parent / 'skills/komiai-imagegen/scripts/komiai_image.py'), '--help'], log)
-        target, backup = install_payload(bundle, home, interpreter, manifest)
-        log.info('Skill 已安装：%s', target)
-        if backup:
-            log.info('旧版备份：%s', backup)
+        target = home / '.agents' / 'skills' / 'komiai-imagegen'
+        metadata = installed_metadata(target)
+        previous_version = metadata.get('release_version') or metadata.get('package_version')
+        version = manifest['upstream_version']
+        if matches_bundle(bundle, target, interpreter, manifest, metadata):
+            action = 'up_to_date'
+            log.info('本机已安装 %s。', version)
+        else:
+            target, backup = install_payload(bundle, home, interpreter, manifest)
+            action = 'updated' if backup else 'installed'
+            if backup:
+                log.info('已从 %s 安装到 %s。旧版备份：%s', previous_version or '未记录版本', version, backup)
+            else:
+                log.info('已安装 %s：%s', version, target)
         ready = configure_credentials(interpreter, target, log)
         state.update(status='ready' if ready else 'installed_key_pending',
-                     skill=str(target), python=str(interpreter),
+                     action=action, previous_version=previous_version,
+                     skill=str(target), python=str(interpreter), release_version=version,
                      package_version=manifest['package_version'], credential_ready=ready)
-        log.info('安装完成。请在 Codex 新对话中输入 $komiai-imagegen 和图片需求。')
+        log.info('请在 Codex 新对话中输入 $komiai-imagegen 和图片需求。')
         log.info('提示：安装检查未验证 Key 的平台权限或额度；首次实际出图会使用 KomiAI 额度。')
         return 0
     except (Exception, KeyboardInterrupt) as error:

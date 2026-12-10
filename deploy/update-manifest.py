@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 import subprocess
 
-PACKAGE_VERSION = '1.0.1'
-UPSTREAM_VERSION = 'v0.6.1'
+PACKAGE_VERSION = '1.0.2'
+UPSTREAM_VERSION = 'v0.6.2'
 FILES = ('SKILL.md', 'references/komiai-api.md', 'scripts/komiai_image.py', 'scripts/mac_keychain.py')
 
 

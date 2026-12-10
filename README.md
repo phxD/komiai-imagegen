@@ -7,7 +7,7 @@
 
 把下面这段发给每位设计师，让他们粘贴到 Codex：
 
-> 请读取 https://github.com/phxD/komiai-imagegen/blob/main/deploy/README.md ，按文档为我的电脑安装 KomiAI 生图工具。自动识别 macOS 或 Windows，配置 Python 独立环境并安装个人 skill。Key 只在本机密码窗口输入；只检查环境，不提交生图任务。
+> 请读取 https://github.com/phxD/komiai-imagegen/blob/main/deploy/README.md ，按文档从 GitHub Releases 安装或更新我电脑上的 KomiAI 生图 Skill。复用已有的 Key，只检查安装结果，不提交生图任务。
 
 部署入口、权限提示、更新与排错见 [团队部署说明](deploy/README.md)。首次安装需要联网，Key 由每位同事单独配置。
 
@@ -17,11 +17,12 @@
 
 | 安装方式 | 入口 |
 | --- | --- |
-| 下载最新版本 | [komiai-imagegen.zip](https://github.com/phxD/komiai-imagegen/releases/latest/download/komiai-imagegen.zip) |
+| 团队一键安装或更新 | [komiai-imagegen-team.zip](https://github.com/phxD/komiai-imagegen/releases/latest/download/komiai-imagegen-team.zip) |
+| 下载纯 Skill ZIP | [komiai-imagegen.zip](https://github.com/phxD/komiai-imagegen/releases/latest/download/komiai-imagegen.zip) |
 | 固定版本 v0.6.0 | [发布说明和安装包](https://github.com/phxD/komiai-imagegen/releases/tag/v0.6.0) |
 | 从 GitHub 目录导入 | [技能目录](https://github.com/phxD/komiai-imagegen/tree/main/skills/komiai-imagegen) |
 
-解压 ZIP 后，将整个 `komiai-imagegen` 文件夹放进个人目录或团队项目的 `.agents/skills/`。详细路径、GitHub 链接导入和更新步骤见 [安装与部署](docs/installation.md)。下载私有仓库里的文件时，请使用已获访问权限的 GitHub 账号。
+解压纯 Skill ZIP 后，将整个 `komiai-imagegen` 文件夹放进个人目录或团队项目的 `.agents/skills/`。详细路径、GitHub 链接导入和更新步骤见 [安装与部署](docs/installation.md)。下载私有仓库里的文件时，请使用已获访问权限的 GitHub 账号。
 
 ## 第一次使用
 

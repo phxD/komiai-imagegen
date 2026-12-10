@@ -1,8 +1,8 @@
 {
-  "package_version": "1.0.1",
+  "package_version": "1.0.2",
   "source_repository": "https://github.com/phxD/komiai-imagegen",
-  "source_commit": "cbc74cbfad12f6b87131dca09bf918756272e8f8",
-  "upstream_version": "v0.6.1",
+  "source_commit": "c1c5bd2b7e39f7602ce4399604ad80a323ee2b86",
+  "upstream_version": "v0.6.2",
   "files": {
     "SKILL.md": "ba8d252d59a31d0c6cf6e50fd11c14f1c698c72a30a877079d81d3409c7bf362",
     "references/komiai-api.md": "bafc6f3efd8a4b1ca55055566c34df340d81f6f87d06a642d98cebf27ddfa5f2",

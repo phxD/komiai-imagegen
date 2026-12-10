@@ -1,5 +1,11 @@
 # 版本记录
 
+## v0.6.2
+
+- Windows 和 macOS 共用正式版安装与更新入口。
+- 安装器识别已安装版本与文件完整性，更新时保留旧版备份。
+- GitHub Actions 测试并发布团队安装包和纯 Skill ZIP。
+
 ## v0.6.1
 
 - 默认模型升级为 `gpt-image-2.6-sunburst-count`。
